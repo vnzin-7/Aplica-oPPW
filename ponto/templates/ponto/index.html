@@ -1,0 +1,7 @@
+<h1>Controle de Ponto</h1>
+<ul>
+    {% for f in funcionarios %}
+    <li>{{ f.nome }} - {{ f.cargo }}</li>
+    {% endfor %}
+</ul>
+<a href="{% url 'registrar_ponto' %}">Registrar ponto</a>
