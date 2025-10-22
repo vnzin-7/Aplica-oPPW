@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Login Administrativo</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #7f8c8d, #34495e); /* Cor mais 'admin' */
+            color: #ecf0f1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            text-align: center;
+        }
+        .form-container {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            width: 90%;
+            max-width: 350px;
+        }
+        h2 {
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+        label {
+            display: block;
+            text-align: left;
+            margin-bottom: 5px;
+            font-weight: 300;
+        }
+        input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 25px;
+            border: none;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 1.1em;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+        }
+        button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            background-color: #e67e22; /* Laranja para Admin */
+            color: white;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: 600;
+        }
+        button:hover {
+            background-color: #d35400;
+            transform: scale(1.02);
+        }
+        .error-message {
+            color: #e74c3c;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        .link-alternativo a {
+            color: #ecf0f1;
+            text-decoration: none;
+            opacity: 0.8;
+            transition: opacity 0.3s;
+            margin-top: 20px;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h2>Acesso de Administrador</h2>
+        
+        {% if error_message %}
+            <p class="error-message">{{ error_message }}</p>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %} 
+            
+            <label for="password">Senha de Administrador:</label>
+            <input type="password" id="password" name="password" required autofocus>
+            
+            <button type="submit">Acessar Painel</button>
+        </form>
+    </div>
+    <div class="link-alternativo">
+        <a href="{% url 'ponto:identificar_funcionario' %}">Voltar para Bater Ponto</a>
+    </div>
+</body>
+</html>

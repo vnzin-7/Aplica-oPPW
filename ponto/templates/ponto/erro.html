@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Erro no Registro</title>
+    <style>
+        body {
+            font-family: "Poppins", sans-serif;
+            background: linear-gradient(135deg, #ff7675, #d63031);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            text-align: center;
+            margin: 0;
+        }
+
+        .container {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 40px 60px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+            max-width: 500px;
+        }
+
+        h2 {
+            font-size: 2.2em;
+            margin-bottom: 15px;
+        }
+
+        p {
+            font-size: 1.1em;
+            padding: 12px 20px;
+            margin: 10px 0;
+        }
+
+        .btn {
+            display: inline-block;
+            background-color: #e17055;
+            color: #fff;
+            padding: 10px 20px;
+            margin-top: 25px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .btn:hover {
+            background-color: #fab1a0;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>❌ Ocorreu um erro!</h2>
+        <p>{{ mensagem }}</p>
+        <a href="{% url 'ponto:identificar_funcionario' %}" class="btn">Tentar Novamente</a>
+    </div>
+</body>
+</html>

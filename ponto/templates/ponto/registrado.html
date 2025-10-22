@@ -1,5 +1,83 @@
-<h2>Ponto registrado com sucesso!</h2>
-<p>Funcionário: {{ registro.funcionario.nome }}</p>
-<p>Data: {{ registro.data }}</p>
-<p>Hora de entrada: {{ registro.hora_entrada }}</p>
-<a href="/">Voltar</a>
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Ponto Registrado</title>
+    <style>
+        body {
+            font-family: "Poppins", sans-serif;
+            background: linear-gradient(135deg, #1abc9c, #16a085);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            text-align: center;
+            margin: 0;
+        }
+
+        .container {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 40px 60px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+            max-width: 500px;
+        }
+
+        h2 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            color: #ecf0f1;
+        }
+
+        .message {
+            font-size: 1.2em;
+            margin-bottom: 30px;
+        }
+
+        .details p {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px;
+            border-radius: 8px;
+            margin: 8px 0;
+            text-align: left; /* Alinhamento para os detalhes do ponto */
+        }
+
+        .btn {
+            display: inline-block;
+            background-color: #3498db;
+            color: #fff;
+            padding: 10px 25px;
+            margin-top: 30px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .btn:hover {
+            background-color: #2980b9;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>✅ Sucesso!</h2>
+        
+        <p class="message">{{ mensagem }}</p>
+
+        {% if registro %}
+            <div class="details">
+                <p><strong>Funcionário:</strong> {{ registro.funcionario.nome }}</p>
+                <p><strong>Data:</strong> {{ registro.data|date:"d/m/Y" }}</p>
+                <p><strong>Entrada:</strong> {{ registro.hora_entrada|default:"---" }}</p>
+                <p><strong>Saída:</strong> {{ registro.hora_saida|default:"---" }}</p>
+            </div>
+        {% endif %}
+
+        <a href="{% url 'ponto:identificar_funcionario' %}" class="btn">Voltar à Identificação</a>
+    </div>
+</body>
+</html>

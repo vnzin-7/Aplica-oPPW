@@ -1,7 +1,47 @@
-<h1>Controle de Ponto</h1>
-<ul>
-    {% for f in funcionarios %}
-    <li>{{ f.nome }} - {{ f.cargo }}</li>
-    {% endfor %}
-</ul>
-<a href="{% url 'registrar_ponto' %}">Registrar ponto</a>
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Lista de Funcionários</title>
+    <style>
+        /* Estilos básicos para a lista */
+        body { font-family: 'Poppins', sans-serif; }
+        .lista { list-style: none; padding: 0; }
+        .lista li { 
+            display: flex; 
+            justify-content: space-between; /* Alinha os itens */
+            padding: 10px; 
+            border-bottom: 1px solid #ccc;
+        }
+        .lista li span { 
+            width: 33%; /* Distribui o espaço entre os campos */
+        }
+        .lista li .nome { font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>Lista de Funcionários Cadastrados</h1>
+
+    <ul class="lista">
+        <li>
+            <span style="font-weight: bold;">Nome</span>
+            <span style="font-weight: bold;">CPF</span>
+            <span style="font-weight: bold;">Cargo</span>
+        </li>
+        {% for f in funcionarios %}
+        <li>
+            <span class="nome">{{ f.nome }}</span>
+            <span>{{ f.cpf }}</span>
+            <span>{{ f.cargo }}</span> </li>
+        {% empty %}
+        <li>Nenhum funcionário cadastrado.</li>
+        {% endfor %}
+    </ul>
+
+    <a href="{% url 'ponto:identificar_funcionario' %}" class="btn">Registrar Ponto</a>
+
+    <footer>
+        <p>&copy; 2025 Sistema de Ponto | Desenvolvido com Django</p>
+    </footer>
+</body>
+</html>
