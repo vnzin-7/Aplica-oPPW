@@ -1,111 +1,147 @@
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Identificar Funcionário</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Identificar Funcionário</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
 
-        body {
-            font-family: 'Poppins', sans-serif;
-            background: linear-gradient(135deg, #2c3e50, #3498db);
-            color: #ecf0f1;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            margin: 0;
-            text-align: center;
-        }
-        .form-container {
-            background: rgba(0, 0, 0, 0.4);
-            padding: 40px;
-            border-radius: 15px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-            width: 90%;
-            max-width: 400px;
-        }
-        h2 {
-            margin-bottom: 30px;
-            font-weight: 600;
-        }
-        label {
-            display: block;
-            text-align: left;
-            margin-bottom: 5px;
-            font-weight: 300;
-        }
-        input[type="text"] {
-            width: 100%;
-            padding: 12px;
-            margin-bottom: 25px;
-            border: none;
-            border-radius: 8px;
-            box-sizing: border-box;
-            font-size: 1.1em;
-            text-align: center;
-            background: rgba(255, 255, 255, 0.9);
-            color: #333;
-        }
-        button {
-            width: 100%;
-            padding: 15px;
-            border: none;
-            border-radius: 8px;
-            background-color: #3498db;
-            color: white;
-            font-size: 1.1em;
-            cursor: pointer;
-            transition: 0.3s;
-            font-weight: 600;
-        }
-        button:hover {
-            background-color: #2980b9;
-            transform: scale(1.02);
-        }
-        .link-alternativo {
-            margin-top: 20px;
-            font-size: 0.9em;
-        }
-        .link-alternativo a {
-            color: #ecf0f1;
-            text-decoration: none;
-            opacity: 0.8;
-            transition: opacity 0.3s;
-        }
-        .link-alternativo a:hover {
-            opacity: 1;
-            text-decoration: underline;
-        }
-    </style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #2c3e50, #3498db);
+      color: #ecf0f1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      text-align: center;
+    }
+
+    .form-container {
+      background: rgba(0, 0, 0, 0.4);
+      padding: 40px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      width: 90%;
+      max-width: 400px;
+    }
+
+    h2 {
+      margin-bottom: 30px;
+      font-weight: 600;
+    }
+
+    label {
+      display: block;
+      text-align: left;
+      margin-bottom: 5px;
+      font-weight: 300;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 25px;
+      border: none;
+      border-radius: 8px;
+      box-sizing: border-box;
+      font-size: 1.1em;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.9);
+      color: #333;
+    }
+
+    .errorlist {
+      color: #ffcccc;
+      list-style: none;
+      padding: 5px 0 0 0;
+      margin: -20px 0 25px 0;
+      font-size: 0.9em;
+      text-align: left;
+    }
+
+    button {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 8px;
+      background-color: #3498db;
+      color: white;
+      font-size: 1.1em;
+      cursor: pointer;
+      transition: 0.3s;
+      font-weight: 600;
+    }
+
+    button:hover {
+      background-color: #2980b9;
+      transform: scale(1.02);
+    }
+
+    .link-alternativo {
+      margin-top: 20px;
+      font-size: 0.9em;
+    }
+
+    .link-alternativo a {
+      color: #ecf0f1;
+      text-decoration: none;
+      opacity: 0.8;
+      transition: opacity 0.3s;
+    }
+
+    .link-alternativo a:hover {
+      opacity: 1;
+      text-decoration: underline;
+    }
+  </style>
 </head>
 <body>
-    <div class="form-container">
-        <h2>Ponto Eletrônico</h2>
-        
-        <form method="POST" action="{% url 'ponto:processar_ponto' %}">
-            {% csrf_token %} 
-            
-            <label for="id_cpf">CPF (Apenas números):</label>
-            <input type="text" id="id_cpf" name="cpf" required 
-                   maxlength="11" pattern="[0-9]{11}" 
-                   title="O CPF deve conter 11 dígitos numéricos." 
-                   autofocus>
-            
-            <button type="submit">Registrar Ponto / Prosseguir</button>
-        </form>
-    </div>
-    
-    <div class="link-alternativo">
-        <p>
-            É administrador? <a href="{% url 'ponto:admin_login' %}">Ver Lista de Registros</a>
-        </p>
-        <p>
-            Não sou cadastrado. <a href="{% url 'ponto:cadastro_funcionario' %}">Ir para Cadastro</a>
-        </p>
-    </div>
+  <div class="form-container">
+    <h2>Ponto Eletrônico</h2>
 
+    <form method="POST" action="{% url 'ponto:processar_ponto' %}">
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <ul class="errorlist">
+          {% for error in form.non_field_errors %}
+            <li>{{ error }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+
+      {% for hidden in form.hidden_fields %}
+        {{ hidden }}
+      {% endfor %}
+
+      <label for="{{ form.cpf.id_for_label }}">{{ form.cpf.label }}</label>
+      {{ form.cpf }}
+      {% if form.cpf.errors %}
+        <ul class="errorlist">{{ form.cpf.errors }}</ul>
+      {% endif %}
+
+      <label for="{{ form.senha.id_for_label }}">{{ form.senha.label }}</label>
+      {{ form.senha }}
+      {% if form.senha.errors %}
+        <ul class="errorlist">{{ form.senha.errors }}</ul>
+      {% endif %}
+
+      <button type="submit">Registrar Ponto / Prosseguir</button>
+    </form>
+  </div>
+
+  <div class="link-alternativo">
+    <p>
+      É administrador? <a href="{% url 'ponto:admin_login' %}">Ver Lista de Registros</a>
+    </p>
+    <p>
+      Não sou cadastrado. <a href="{% url 'ponto:cadastro_funcionario' %}">Ir para Cadastro</a>
+    </p>
+  </div>
 </body>
 </html>

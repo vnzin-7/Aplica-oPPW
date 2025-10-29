@@ -5,6 +5,9 @@ from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 from django.db import IntegrityError
 from django.utils import timezone
+# Importações NECESSÁRIAS para hash de senha
+from django.contrib.auth.hashers import make_password, check_password 
+
 from .models import Funcionario, RegistroPonto
 from .forms import FuncionarioForm, IdentificacaoForm 
 from datetime import date 
@@ -12,35 +15,48 @@ from datetime import date
 
 # --- View 1: TELA INICIAL: IDENTIFICAÇÃO (Mapeada para /) ---
 def identificar_funcionario(request):
-    """Carrega o formulário de CPF para identificação."""
+    """Carrega o formulário de CPF e SENHA para identificação."""
     form = IdentificacaoForm()
-    return render(request, 'ponto/form_identificar.html', {'form': form})
+    # Usa o template que você precisa alterar para incluir o campo de senha
+    return render(request, 'ponto/form_identificar.html', {'form': form}) 
+
 
 # --- View 2: TELA DE LISTAGEM (Mapeada para /lista/) ---
-# Em uma aplicação real, esta view seria protegida por um @login_required.
+# ESTA ERA A FUNÇÃO FALTANTE QUE CAUSAVA O ERRO!
 def listar_funcionarios(request):
     """Carrega a lista de todos os funcionários (o antigo index)."""
     funcionarios = Funcionario.objects.all().order_by('nome')
     return render(request, 'ponto/index.html', {'funcionarios': funcionarios})
 
-# --- View 3: ROTEDOR PRINCIPAL: PROCESSA PONTO OU REDIRECIONA PARA CADASTRO ---
+
+# --- View 3: ROTEDOR PRINCIPAL: PROCESSA PONTO (AGORA COM SENHA) OU REDIRECIONA PARA CADASTRO ---
 @require_http_methods(["POST"])
 def processar_ponto_ou_cadastro(request):
-    cpf = request.POST.get('cpf')
+    form = IdentificacaoForm(request.POST) # Usa o formulário para validar
     
-    # 1. Validação simples do CPF
-    if not cpf or len(cpf) != 11 or not cpf.isdigit():
-        mensagem = 'O CPF deve ter 11 dígitos e conter apenas números.'
-        return render(request, 'ponto/erro.html', {'mensagem': mensagem})
-    
+    if form.is_valid():
+        cpf = form.cleaned_data['cpf']
+        senha_digitada = form.cleaned_data['senha'] # Pega a senha digitada
+    else:
+        # Se o formulário não for válido, exibe erro (campos em branco, etc.)
+        mensagem = 'Por favor, preencha o CPF e a Senha.'
+        return render(request, 'ponto/erro.html', {'mensagem': mensagem, 'form': form})
+
+
     try:
-        # 2. Tenta encontrar o funcionário
+        # 1. Tenta encontrar o funcionário
         funcionario = Funcionario.objects.get(cpf=cpf)
         
-        # --- FUNCIONÁRIO ENCONTRADO: PROCESSA O PONTO ---
+        # 2. NOVO PASSO: VERIFICAÇÃO DA SENHA
+        if not check_password(senha_digitada, funcionario.senha):
+            mensagem = 'A senha informada está incorreta.'
+            return render(request, 'ponto/erro.html', {'mensagem': mensagem})
+        
+        # --- FUNCIONÁRIO AUTENTICADO: PROCESSA O PONTO ---
         hoje = timezone.localdate()
         hora_agora = timezone.localtime().time()
         
+        # Lógica de registro de ponto (Entrada ou Saída)
         registro_aberto = RegistroPonto.objects.filter(
             funcionario=funcionario, 
             data=hoje, 
@@ -51,7 +67,7 @@ def processar_ponto_ou_cadastro(request):
             # REGISTRA SAÍDA
             registro_aberto.hora_saida = hora_agora
             registro_aberto.save()
-            mensagem = "Saída registrada com sucesso!"
+            mensagem = f"Saída de {funcionario.nome} registrada com sucesso!"
             registro = registro_aberto
         else:
             # REGISTRA ENTRADA
@@ -61,7 +77,7 @@ def processar_ponto_ou_cadastro(request):
                     data=hoje,
                     hora_entrada=hora_agora
                 )
-                mensagem = "Entrada registrada com sucesso!"
+                mensagem = f"Entrada de {funcionario.nome} registrada com sucesso!"
             
             except IntegrityError: 
                 mensagem = 'Você já registrou a entrada hoje e ainda não marcou a saída.'
@@ -71,6 +87,7 @@ def processar_ponto_ou_cadastro(request):
 
     except Funcionario.DoesNotExist:
         # --- FUNCIONÁRIO NÃO ENCONTRADO: REDIRECIONA PARA CADASTRO ---
+        # Mantemos o CPF para pré-preencher o formulário
         return redirect(reverse('ponto:cadastro_funcionario') + f'?cpf={cpf}')
     
     except Exception as e:
@@ -86,13 +103,25 @@ def cadastro_funcionario(request):
         form = FuncionarioForm(request.POST)
         if form.is_valid():
             try:
-                form.save()
-                mensagem = f'Funcionário {form.cleaned_data["nome"]} cadastrado com sucesso! Agora, registre seu ponto.'
-                return render(request, 'ponto/registrado.html', {'mensagem': mensagem})
+                # PASSO CRUCIAL: PEGA O OBJETO DO FUNCIONÁRIO
+                funcionario = form.save(commit=False)
+                
+                # NOVO PASSO: CRIPTOGRAFAR A SENHA ANTES DE SALVAR
+                senha_plana = form.cleaned_data.get('senha')
+                funcionario.senha = make_password(senha_plana)
+                
+                # SALVA O FUNCIONÁRIO COM A SENHA CRIPTOGRAFADA
+                funcionario.save()
+                
+                mensagem = f'Funcionário {funcionario.nome} cadastrado com sucesso! Agora, registre seu ponto.'
+                # Redireciona para a tela inicial de identificação (onde ele fará o login com a nova senha)
+                return redirect('ponto:identificar_funcionario') 
+            
             except IntegrityError:
                 mensagem = 'Erro: Este CPF já está cadastrado no sistema.'
                 return render(request, 'ponto/erro.html', {'mensagem': mensagem})
         else:
+            # Erros de validação (senhas diferentes, campos vazios, etc.)
             mensagem = 'Erro no cadastro. Verifique os campos preenchidos.'
             return render(request, 'ponto/erro.html', {'mensagem': mensagem, 'form': form})
     
@@ -105,7 +134,7 @@ def cadastro_funcionario(request):
         })
 
 
-# --- View 5: LOGIN DE ADMINISTRADOR (ROTA NOVA) ---
+# --- View 5: LOGIN DE ADMINISTRADOR (Inalterada) ---
 def admin_login(request):
     """Lida com a autenticação simples do administrador."""
     ADMIN_PASSWORD = 'admin123' # !!! MUDE ESTA SENHA EM PRODUÇÃO !!!
