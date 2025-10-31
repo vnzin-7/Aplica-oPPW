@@ -12,7 +12,7 @@ urlpatterns = [
     # 2. ROTA PROTEGIDA: Login do Administrador
     path('admin_login/', views.admin_login, name='admin_login'), 
     
-    # 3. TELA DE LISTAGEM:
+    # 3. TELA DE LISTAGEM: (Agora com Gráfico)
     path('lista/', views.listar_funcionarios, name='listar_funcionarios'), 
     
     # 4. Processamento do Ponto

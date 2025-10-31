@@ -1,26 +1,36 @@
 # ponto/forms.py
+
 from django import forms
 from .models import Funcionario 
 
 # --- Formulário de Cadastro de Funcionário ---
 class FuncionarioForm(forms.ModelForm):
-    # Campo de Senha para Cadastro (será usado para salvar)
-    senha = forms.CharField(
-        label='Senha',
-        widget=forms.PasswordInput(attrs={'class': 'form-control', 'placeholder': 'Defina sua Senha'}),
-        min_length=6 # Exemplo de validação mínima
-    )
-    # Campo de Confirmação de Senha (apenas para validação no formulário)
+    # Campo de confirmação de senha
     confirmacao_senha = forms.CharField(
-        label='Confirmar Senha',
-        widget=forms.PasswordInput(attrs={'class': 'form-control', 'placeholder': 'Confirme sua Senha'})
+        label='Confirme a Senha', 
+        widget=forms.PasswordInput(attrs={'class': 'form-control'}),
+        help_text='Digite a senha novamente para confirmação.'
     )
-    
-    # Sobrescreve o campo CPF
-    cpf = forms.CharField(max_length=11, min_length=11, 
-                          widget=forms.TextInput(attrs={'placeholder': 'Apenas números'}))
 
-    # Método de validação customizada para garantir que as senhas sejam iguais
+    class Meta:
+        model = Funcionario
+        # Incluindo o campo 'senha'
+        fields = ['nome', 'cpf', 'cargo', 'senha'] 
+        
+        labels = {
+            'nome': 'Nome Completo',
+            'cpf': 'CPF (apenas números)',
+            'cargo': 'Cargo / Função',
+            'senha': 'Senha (para registrar ponto)',
+        }
+        widgets = {
+            'nome': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ex: Maria da Silva'}),
+            'cpf': forms.TextInput(attrs={'class': 'form-control', 'type': 'text', 'placeholder': 'Apenas números'}),
+            'cargo': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ex: Desenvolvedor'}),
+            'senha': forms.PasswordInput(attrs={'class': 'form-control'}),
+        }
+    
+    # Validação para garantir que a senha e a confirmação são iguais
     def clean(self):
         cleaned_data = super().clean()
         senha = cleaned_data.get("senha")
@@ -28,39 +38,21 @@ class FuncionarioForm(forms.ModelForm):
 
         if senha and confirmacao_senha and senha != confirmacao_senha:
             raise forms.ValidationError(
-                "As senhas não coincidem. Por favor, digite novamente."
+                "As senhas não coincidem."
             )
         return cleaned_data
 
-    class Meta:
-        model = Funcionario
-        # Incluímos 'senha' aqui, mas excluímos 'confirmacao_senha' (é um campo temporário)
-        fields = ['nome', 'cpf', 'cargo', 'senha'] 
-        
-        labels = {
-            'nome': 'Nome Completo',
-            'cpf': 'CPF (apenas números)',
-            'cargo': 'Cargo / Função',
-        }
-        widgets = {
-            'nome': forms.TextInput(attrs={'class': 'form-control'}),
-            'cpf': forms.TextInput(attrs={'class': 'form-control', 'type': 'text'}),
-            'cargo': forms.TextInput(attrs={'class': 'form-control'}),
-            # Note que a senha e a confirmação já estão definidas acima
-        }
-
-# --- Formulário de Identificação (Bater Ponto / Login) ---
+# --- Formulário de Identificação (Bater Ponto) ---
 class IdentificacaoForm(forms.Form):
     cpf = forms.CharField(
-        label='CPF (Apenas números):',
+        label='CPF',
         max_length=11,
         min_length=11,
-        widget=forms.TextInput(attrs={'placeholder': 'Digite seu CPF (apenas números)', 'autofocus': True}),
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Digite seu CPF (apenas números)', 'autofocus': True}),
         error_messages={'required': 'O campo CPF é obrigatório.'}
     )
-    # NOVO CAMPO: Senha para Login
     senha = forms.CharField(
         label='Senha',
-        widget=forms.PasswordInput(attrs={'placeholder': 'Digite sua Senha'}),
+        widget=forms.PasswordInput(attrs={'class': 'form-control', 'placeholder': 'Digite sua senha'}),
         error_messages={'required': 'O campo Senha é obrigatório.'}
     )

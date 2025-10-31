@@ -5,6 +5,8 @@ from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 from django.db import IntegrityError
 from django.utils import timezone
+from django.db.models import Count
+from django.db.models.functions import TruncDate # Mantemos a importação, mas não a usamos na query principal
 # Importações NECESSÁRIAS para hash de senha
 from django.contrib.auth.hashers import make_password, check_password 
 
@@ -17,16 +19,42 @@ from datetime import date
 def identificar_funcionario(request):
     """Carrega o formulário de CPF e SENHA para identificação."""
     form = IdentificacaoForm()
-    # Usa o template que você precisa alterar para incluir o campo de senha
     return render(request, 'ponto/form_identificar.html', {'form': form}) 
 
 
 # --- View 2: TELA DE LISTAGEM (Mapeada para /lista/) ---
-# ESTA ERA A FUNÇÃO FALTANTE QUE CAUSAVA O ERRO!
 def listar_funcionarios(request):
-    """Carrega a lista de todos os funcionários (o antigo index)."""
+    """
+    Carrega a lista de todos os funcionários (painel do admin)
+    e prepara os dados para o gráfico de barras.
+    
+    CORREÇÃO APLICADA: Agrupamento por 'data' simples para evitar o erro do SQLite.
+    """
     funcionarios = Funcionario.objects.all().order_by('nome')
-    return render(request, 'ponto/index.html', {'funcionarios': funcionarios})
+
+    # Lógica para o gráfico: Contagem de registros de ponto por dia
+    # Usamos .values('data') para agrupar pelo campo de data pura (DateField)
+    registros_por_dia = RegistroPonto.objects.values('data').annotate(
+        contagem=Count('id')
+    ).order_by('data')
+
+    # Prepara os dados no formato que o Chart.js espera
+    chart_labels = []  # Datas
+    chart_data = []    # Contagens
+
+    for registro in registros_por_dia:
+        # data é um objeto date puro
+        data_formatada = registro['data'].strftime('%d/%m') 
+        chart_labels.append(data_formatada)
+        chart_data.append(registro['contagem'])
+    
+    context = {
+        'funcionarios': funcionarios,
+        'chart_labels': chart_labels,
+        'chart_data': chart_data,
+    }
+
+    return render(request, 'ponto/index.html', context)
 
 
 # --- View 3: ROTEDOR PRINCIPAL: PROCESSA PONTO (AGORA COM SENHA) OU REDIRECIONA PARA CADASTRO ---
@@ -143,7 +171,7 @@ def admin_login(request):
         password = request.POST.get('password')
         
         if password == ADMIN_PASSWORD:
-            # Login bem-sucedido. Redireciona para a lista
+            # Login bem-sucedido. Redireciona para a lista (agora com o gráfico)
             return redirect('ponto:listar_funcionarios')
         else:
             # Senha incorreta.
